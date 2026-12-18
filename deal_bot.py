@@ -81,6 +81,9 @@ def why_interesting(deal, config):
     hit = find_match(text, config.get("producten", []))
     if hit:
         return f"🔎 Product op je lijst: {hit}"
+    categories = [c.strip().lower() for c in config.get("categorieen", [])]
+    if deal["category"].strip().lower() in categories:
+        return f"🏷️ Categorie: {deal['category']}"
     return None
 
 
