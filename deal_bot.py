@@ -169,6 +169,18 @@ def main():
     seen = seen or []
 
     deals = parse_feed(fetch_feed())
+
+    if os.environ.get("VOORBEELD", "").lower() == "true":
+        # Stuurt voorbeeldmeldingen met een echte deal, zonder iets op te slaan.
+        notify.text("👀 Zo zien je meldingen eruit (voorbeeld met een echte deal van nu):")
+        sample = deals[0]
+        for reason in ["🚨 Mogelijke prijsfout (prijsfout)",
+                       "🔎 Product op je lijst: parfum",
+                       f"🏷️ Categorie: {sample['category'] or 'Elektronica'}"]:
+            notify.deal(sample, reason)
+        print("Voorbeeldmeldingen verstuurd.")
+        return
+
     new_deals = [d for d in deals if d["id"] and d["id"] not in seen]
 
     if first_run:

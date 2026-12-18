@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/10 * * * *"   # elke 10 minuten (GitHub kan wat later starten)
   workflow_dispatch:          # knop "Run workflow" om zelf te starten
+    inputs:
+      voorbeeld:
+        description: "Alleen voorbeeldmeldingen sturen"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -28,6 +33,7 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          VOORBEELD: ${{ inputs.voorbeeld }}
         run: python deal_bot.py
 
       - name: Gezien-lijst opslaan
