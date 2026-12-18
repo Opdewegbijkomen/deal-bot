@@ -1,6 +1,6 @@
 # Deal-bot – zo zet je hem aan (Telegram)
 
-De bot kijkt elke 10 minuten naar nieuwe deals op Pepper.com en stuurt
+De bot kijkt elke 30 minuten naar nieuwe deals op Pepper.com en stuurt
 prijsfouten en deals op jouw producten naar je Telegram.
 
 ## 1. Telegram-bot maken (2 minuten, kan op je telefoon)
@@ -33,7 +33,7 @@ Maak er twee:
 ## 5. Starten
 1. Ga naar het tabblad **Actions** en zet workflows aan als daarom gevraagd wordt.
 2. Klik **Deal-bot → Run workflow**.
-3. Je krijgt in Telegram: "✅ Deal-bot is actief!". Daarna draait hij vanzelf elke 10 minuten.
+3. Je krijgt in Telegram: "✅ Deal-bot is actief!". Daarna draait hij vanzelf elke 30 minuten.
 
 ## Zoekwoorden aanpassen
 Open `config.json` op GitHub, klik op het potloodje en pas de lijst `producten` aan.

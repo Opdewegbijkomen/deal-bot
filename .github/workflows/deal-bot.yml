@@ -2,7 +2,7 @@ name: Deal-bot
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # elke 10 minuten (GitHub kan wat later starten)
+    - cron: "*/30 * * * *"   # elke 30 min (privé repo). Openbaar gemaakt? Zet dit op "*/10 * * * *"
   workflow_dispatch:          # knop "Run workflow" om zelf te starten
 
 permissions:
