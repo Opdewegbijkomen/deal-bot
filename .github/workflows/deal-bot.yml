@@ -1,0 +1,39 @@
+name: Deal-bot
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # elke 10 minuten (GitHub kan wat later starten)
+  workflow_dispatch:          # knop "Run workflow" om zelf te starten
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deal-bot
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Deals checken
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: python deal_bot.py
+
+      - name: Gezien-lijst opslaan
+        run: |
+          git config user.name "deal-bot"
+          git config user.email "deal-bot@users.noreply.github.com"
+          git add seen.json
+          git diff --cached --quiet || git commit -m "Gezien-lijst bijgewerkt"
+          git push
