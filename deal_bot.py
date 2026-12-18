@@ -200,7 +200,11 @@ def main():
     first_run = seen is None
     seen = seen or []
 
-    deals = parse_feed(fetch_feed())
+    try:
+        deals = parse_feed(fetch_feed())
+    except Exception as e:  # Pepper even onbereikbaar: volgende run gewoon opnieuw
+        print(f"::warning::Pepper-feed niet bereikbaar ({e}), volgende run probeert opnieuw")
+        return
 
     if os.environ.get("VOORBEELD", "").lower() == "true":
         # Stuurt voorbeeldmeldingen met een echte deal, zonder iets op te slaan.
