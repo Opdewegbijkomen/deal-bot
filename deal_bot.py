@@ -204,7 +204,14 @@ def main():
 
     if os.environ.get("VOORBEELD", "").lower() == "true":
         # Stuurt voorbeeldmeldingen met een echte deal, zonder iets op te slaan.
-        notify.text("👀 Zo zien je meldingen eruit (voorbeeld met een echte deal van nu):")
+        amazon = [d for d in deals if "amazon" in d["shop"].lower()]
+        if amazon:
+            notify.text("👀 Voorbeeld met een echte Amazon-deal van nu:")
+            notify.deal(amazon[0], f"🛒 Deal bij {amazon[0]['shop']}")
+            print("Amazon-voorbeeld verstuurd:", amazon[0]["title"])
+            return
+        notify.text("👀 Er staat nu geen Amazon-deal tussen de nieuwste deals, "
+                    "dus hier een voorbeeld met een andere echte deal:")
         sample = deals[0]
         for reason in ["🚨 Mogelijke prijsfout (prijsfout)",
                        "🔎 Product op je lijst: parfum",
