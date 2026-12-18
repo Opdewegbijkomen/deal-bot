@@ -60,8 +60,21 @@ def parse_feed(xml_bytes):
             "shop": merchant.get("name", "") if merchant is not None else "",
             "price": merchant.get("price", "") if merchant is not None else "",
             "image": thumb.get("url", "") if thumb is not None else "",
+            "shop_link": shop_link(item.findtext("description") or "",
+                                   item.findtext("guid") or item.findtext("link") or ""),
         })
     return deals
+
+
+def shop_link(description, pepper_url):
+    """Link naar de winkel: een directe Amazon-link uit de tekst als die er is,
+    anders Pepper's eigen doorstuurlink naar de winkel."""
+    for href in re.findall(r'href="([^"]+)"', description):
+        href = html.unescape(href)
+        if re.search(r"https?://(www\.)?(amazon\.[a-z.]+|amzn\.(to|eu))/", href):
+            return href
+    m = re.search(r"-(\d+)/?$", pepper_url.split("?")[0])
+    return f"https://nl.pepper.com/visit/threadmain/{m.group(1)}" if m else ""
 
 
 def find_match(text, words):
@@ -102,12 +115,15 @@ def send_discord(webhook, payload):
     time.sleep(1)  # Discord niet te snel achter elkaar berichten sturen
 
 
-def send_telegram(token, chat_id, text, api_base="https://api.telegram.org"):
-    data = json.dumps({
+def send_telegram(token, chat_id, text, api_base="https://api.telegram.org", buttons=None):
+    payload = {
         "chat_id": chat_id,
         "text": text,
         "parse_mode": "HTML",
-    }).encode("utf-8")
+    }
+    if buttons:
+        payload["reply_markup"] = {"inline_keyboard": [buttons]}
+    data = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
         f"{api_base}/bot{token}/sendMessage",
         data=data,
@@ -124,6 +140,16 @@ def telegram_text(deal, reason):
     if details:
         lines.append(html.escape(details))
     return "\n".join(lines)
+
+
+def deal_buttons(deal):
+    buttons = []
+    if deal.get("shop_link"):
+        label = "🛒 Naar Amazon" if "amazon" in deal["shop"].lower() else "🛒 Naar de winkel"
+        buttons.append({"text": label, "url": deal["shop_link"]})
+    if deal["link"]:
+        buttons.append({"text": "Bekijk op Pepper", "url": deal["link"]})
+    return buttons
 
 
 class Notifier:
@@ -146,7 +172,8 @@ class Notifier:
 
     def deal(self, deal, reason):
         if self.tg_token and self.tg_chat:
-            send_telegram(self.tg_token, self.tg_chat, telegram_text(deal, reason), self.tg_api)
+            send_telegram(self.tg_token, self.tg_chat, telegram_text(deal, reason),
+                          self.tg_api, deal_buttons(deal))
         if self.webhook:
             send_discord(self.webhook, deal_message(deal, reason))
 
@@ -156,7 +183,8 @@ def deal_message(deal, reason):
     embed = {
         "title": deal["title"][:250],
         "url": deal["link"],
-        "description": f"**{reason}**\n{details}".strip(),
+        "description": (f"**{reason}**\n{details}"
+                        + (f"\n[🛒 Naar de winkel]({deal['shop_link']})" if deal.get("shop_link") else "")).strip(),
         "color": 0xE53935 if reason.startswith("🚨") else 0x1E88E5,
     }
     if deal["image"]:
