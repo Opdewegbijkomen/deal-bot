@@ -41,5 +41,12 @@ jobs:
           git config user.name "deal-bot"
           git config user.email "deal-bot@users.noreply.github.com"
           git add seen.json
-          git diff --cached --quiet || git commit -m "Gezien-lijst bijgewerkt"
-          git push
+          git diff --cached --quiet && exit 0
+          git commit -m "Gezien-lijst bijgewerkt"
+          # GitHub geeft soms even een storing (503): dan een paar keer opnieuw proberen
+          for i in 1 2 3; do
+            git push && exit 0
+            sleep 10
+            git pull --rebase -X theirs origin main || true
+          done
+          echo "::warning::Gezien-lijst kon niet worden opgeslagen, volgende run probeert het opnieuw"
