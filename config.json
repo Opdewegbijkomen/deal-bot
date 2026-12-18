@@ -5,19 +5,7 @@
     "prijsbug",
     "foutprijs"
   ],
-  "producten": [
-    "tv",
-    "ps5",
-    "airpods",
-    "iphone",
-    "parfum",
-    "eau de parfum",
-    "eau de toilette",
-    "geur"
-  ],
+  "producten": [],
   "winkels": [],
-  "categorieen": [
-    "Elektronica",
-    "Beauty & Gezondheid"
-  ]
+  "categorieen": []
 }
